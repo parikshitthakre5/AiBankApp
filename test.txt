@@ -1,0 +1,12 @@
+docker run -d -p 3306:3306 -e MYSQL_DATABASE=bankappdb -e MYSQL_USER=root -e MYSQL_PASSWORD=Test@123 -e MYSQL_ROOT_PASSWORD=root
+
+# Database MYSQL Container 
+
+1] docker run -d -p 3306:3306 -e MYSQL_DATABASE=bankappdb -e MYSQL_USER=bankuser -e MYSQL_PASSWORD=bankpass -e MY
+SQL_ROOT_PASSWORD=root --network=bankapp -v mysqldata:/var/lib/mysql mysql:latest
+
+# BACKEND Container
+
+1] Made this image via docker file  COMMAND--> docker build -t ai-bankapp . 
+
+2] docker run -d -p 8080:8080 --network=bankapp ai-bankapp:latest

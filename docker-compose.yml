@@ -1,0 +1,70 @@
+services:
+  
+  mysql-container:
+    image: mysql:8.0
+    container_name: bankmysql-container
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: bankappdb
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost" , "-u", "root", "-pTest@123"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    networks:
+      - bankapp
+
+
+  bankapp-backend-container:
+    build: . 
+    container_name: bankapp-backend-container
+    ports:
+      - "8080:8080"
+    networks:
+      - bankapp
+    environment:
+      MYSQL_HOST: bankmysql-container   #Container name of MySQL service
+      MYSQL_DATABASE: bankappdb
+      MYSQL_USER: root
+      MYSQL_PASSWORD: Test@123
+      MYSQL_PORT: 3306
+      OLLAMA_URL: http://ollama-llm-container:11434
+    depends_on:
+      mysql-container :
+          condition: service_healthy
+      
+
+  ollama-container:
+    image: ollama/ollama:latest   # Ollama is a tool that provide large language model so we need to install that llm large   lanuage model  that is tiny LLM . 
+    container_name: ollama-llm-container
+    ports:
+      - "11434:11434"
+    networks:
+      - bankapp
+    volumes:
+      - ollama_data:/root/.ollama
+    
+    
+
+
+
+
+
+
+
+
+
+networks:
+  bankapp:
+    driver: bridge
+
+volumes:
+  mysql-data:
+  ollama_data:
+
+      
